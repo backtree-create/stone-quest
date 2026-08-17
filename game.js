@@ -456,6 +456,7 @@ function updateSide(){
   document.getElementById("herbCt").textContent = `×${S.inv.herb||0}`;
   document.getElementById("medCt").textContent = `×${S.items.medicine||0}`;
   document.getElementById("leaveBtn").style.display = (D ? "" : "none");
+  document.getElementById("padWrap").classList.toggle("on", !!D);
 
   const ml = document.getElementById("matList");
   const rows = [];
@@ -1496,6 +1497,42 @@ document.addEventListener("keydown", (ev)=>{
   ev.preventDefault();
   playerMove(dx,dy);
 });
+
+/* ---------------- タッチ操作(スマホ・タブレット) ---------------- */
+const IS_TOUCH = (window.matchMedia && matchMedia("(pointer: coarse)").matches) || navigator.maxTouchPoints > 0;
+if(IS_TOUCH){
+  document.body.classList.add("touch");
+  document.getElementById("keyHint").innerHTML =
+    "<b>十字ボタン</b> 移動・ぶつかって攻撃/採取　<b>⚔</b> 向いている方向に武器こうげき　<b>🌿💊</b> 回復";
+}
+(function(){
+  const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
+  let timer = null;
+  function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+  function press(fn){
+    if(!D || !overlay.classList.contains("hidden")) return;
+    fn(); stop();
+    timer = setInterval(()=>{
+      if(!D || !overlay.classList.contains("hidden")){ stop(); return; }
+      fn();
+    }, 190);
+  }
+  document.querySelectorAll("#padWrap [data-dir]").forEach(b=>{
+    const d = DIRS[b.dataset.dir];
+    b.addEventListener("pointerdown", e=>{ e.preventDefault(); press(()=>playerMove(d[0], d[1])); });
+    ["pointerup","pointercancel","pointerleave"].forEach(t=>b.addEventListener(t, stop));
+    b.addEventListener("contextmenu", e=>e.preventDefault());
+  });
+  const atk = document.getElementById("atkBtn");
+  atk.addEventListener("pointerdown", e=>{
+    e.preventDefault();
+    if(D && overlay.classList.contains("hidden")) weaponAttack();
+  });
+  document.getElementById("padHerb").addEventListener("pointerdown", e=>{ e.preventDefault(); G.useHerb(); });
+  document.getElementById("padMed").addEventListener("pointerdown", e=>{ e.preventDefault(); G.useMedicine(); });
+  ["atkBtn","padHerb","padMed"].forEach(id=>
+    document.getElementById(id).addEventListener("contextmenu", e=>e.preventDefault()));
+})();
 
 /* ---------------- 起動 ---------------- */
 S = newState();

@@ -228,9 +228,44 @@
   .areaCard .aname{ font-size:14px; }
   .areaCard .adesc{ font-size:11px; color:var(--dim); margin-top:4px; line-height:1.6; }
 
+  /* ---- タッチ操作(バーチャルパッド) ---- */
+  #padWrap{
+    position:absolute; left:0; right:0; bottom:0; z-index:3;
+    display:none; justify-content:space-between; align-items:flex-end;
+    padding:12px; pointer-events:none;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
+  body.touch #padWrap.on{ display:flex; }
+  #padWrap button{
+    pointer-events:auto; touch-action:none;
+    background:rgba(21,29,38,.72); border:2px solid rgba(110,140,170,.65);
+    border-radius:14px; color:var(--text); font-size:20px; line-height:1; padding:0;
+    box-shadow:0 3px 0 rgba(0,0,0,.4);
+  }
+  #padWrap button:active{ background:rgba(79,209,197,.28); border-color:var(--accent); }
+  #dpad{
+    display:grid; gap:5px;
+    grid-template-columns:54px 54px 54px; grid-template-rows:54px 54px 54px;
+  }
+  #dpad .u{ grid-column:2; grid-row:1; }
+  #dpad .l{ grid-column:1; grid-row:2; }
+  #dpad .r{ grid-column:3; grid-row:2; }
+  #dpad .d{ grid-column:2; grid-row:3; }
+  #sideBtns{ display:flex; flex-direction:column; gap:10px; align-items:center; }
+  #sideBtns .mini{ width:48px; height:48px; border-radius:50%; font-size:18px; }
+  #atkBtn{ width:74px; height:74px; border-radius:50%; font-size:28px; border-color:var(--gold); }
+
   @media (max-width:1000px){
     #main{ flex-direction:column; }
     canvas{ width:100%; height:auto; }
+    header{ flex-wrap:wrap; row-gap:8px; padding:8px 10px; }
+    header h1{ font-size:18px; }
+    #civ{ width:100%; margin-left:0; }
+    #civBar{ flex:1; width:auto; }
+    #obox{ padding:16px; }
+    .qChoice{ padding:13px 14px; }
+    button{ padding:9px 13px; }
+    .titleLogo .big{ font-size:32px; letter-spacing:5px; }
   }
 </style>
 </head>
@@ -249,7 +284,21 @@
   </header>
   <div id="main">
     <div>
-      <div id="cvWrap"><canvas id="cv" width="960" height="600"></canvas></div>
+      <div id="cvWrap"><canvas id="cv" width="960" height="600"></canvas>
+        <div id="padWrap">
+          <div id="dpad">
+            <button class="u" data-dir="up" aria-label="上">▲</button>
+            <button class="l" data-dir="left" aria-label="左">◀</button>
+            <button class="r" data-dir="right" aria-label="右">▶</button>
+            <button class="d" data-dir="down" aria-label="下">▼</button>
+          </div>
+          <div id="sideBtns">
+            <button id="padHerb" class="mini" aria-label="薬草をつかう">🌿</button>
+            <button id="padMed" class="mini" aria-label="薬をつかう">💊</button>
+            <button id="atkBtn" aria-label="武器こうげき">⚔</button>
+          </div>
+        </div>
+      </div>
       <div id="keyHint"><b>矢印 / WASD</b> 移動・ぶつかって攻撃/採取　<b>スペース / Z</b> 向いている方向に武器こうげき</div>
     </div>
     <aside>
