@@ -58,12 +58,18 @@
   }
   @keyframes stripes{ to{ background-position:28px 0; } }
   #civPct{ font-size:12px; color:var(--dim); width:42px; }
-  #muteBtn{
+  #muteBtn, #hubBtn{
     font-size:15px; padding:4px 9px; line-height:1;
     background:var(--panel3); border:2px solid var(--edge); border-radius:4px;
     color:var(--text); cursor:pointer;
   }
-  #muteBtn:hover{ border-color:var(--accent); }
+  #muteBtn:hover, #hubBtn:hover{ border-color:var(--accent); color:var(--accent); }
+  #hubBtn{
+    font-size:12px; text-decoration:none;
+    display:none; align-items:center; gap:5px; padding:6px 10px;
+    white-space:nowrap;
+  }
+  #hubBtn.show{ display:flex; }
 
   /* ---- メイン ---- */
   #main{ display:flex; gap:8px; }
@@ -238,6 +244,7 @@
       <div id="civBar"><div id="civFill"></div></div>
       <span id="civPct">0%</span>
       <button id="muteBtn" onclick="G.toggleMute()" title="音のON/OFF">🔊</button>
+      <a id="hubBtn" title="まなびの基板にもどる">🏫 基板にもどる</a>
     </div>
   </header>
   <div id="main">
@@ -272,6 +279,9 @@
 
 <div id="overlay" class="hidden"><div id="obox"></div></div>
 
+<!-- まなびの基板(ManabiBox)連携。オフラインや単体配布でも読み込み失敗するだけでゲームは動く -->
+<script src="https://backtree-create.github.io/ManabiBox/config.js"></script>
+<script src="https://backtree-create.github.io/ManabiBox/hub-progress.js"></script>
 <script src="data.js"></script>
 <script src="game.js"></script>
 </body>

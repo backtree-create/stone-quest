@@ -4,6 +4,37 @@
    (データの編集は data.js へ。このファイルは基本さわらなくてOK)
    ===================================================================== */
 
+/* ---------------- まなびの基板(ManabiBox)連携 ----------------
+   ハブの config.js / hub-progress.js が読み込めた環境でのみ動く。
+   研究成功・エンディング時に「研究数 / 14」「文明度(0〜100点)」を送信する */
+const MANABI_APP_KEY = "stone-quest";
+
+function quizTotals(){
+  const total = Object.values(S.quiz).reduce((a,r)=>a+r.total,0);
+  const correct = Object.values(S.quiz).reduce((a,r)=>a+r.correct,0);
+  return { total, correct, rate: total ? Math.round(correct/total*100) : 0 };
+}
+
+function reportToHub(){
+  try{
+    if(!window.LearnHub || !S) return;
+    const qt = quizTotals();
+    window.LearnHub.report({
+      app:  MANABI_APP_KEY,
+      done: S.techs.length,
+      total: TECHS.length,
+      best: civPercent(),
+      note: qt.total ? `正答率${qt.rate}% 仲間${S.statues}人` : "",
+    });
+  }catch(e){}
+}
+
+function hubBackLink(){
+  const c = window.MANABI_CONFIG;
+  if(!(window.LearnHub && c && c.backLink && c.hubUrl)) return "";
+  return `<div class="center" style="margin-top:10px"><a href="${esc(c.hubUrl)}" style="color:var(--dim); font-size:12px">🏫 まなびの基板にもどる</a></div>`;
+}
+
 /* ---------------- 定数 ---------------- */
 const TILE = 40;
 const PX   = 4;
@@ -514,7 +545,8 @@ G.showCamp = function(){
       <button onclick="G.showHelp('camp')">❓ あそびかた</button>
     </div>
     <p class="dim">研究ずみ: ${S.techs.length} / ${TECHS.length}　|　復活させた人: ${S.statues}人　|　たおした敵: ${S.defeated}体</p>
-    <div class="center" style="margin-top:8px"><button onclick="G.confirmReset()">データをはじめから</button></div>`);
+    <div class="center" style="margin-top:8px"><button onclick="G.confirmReset()">データをはじめから</button></div>
+    ${hubBackLink()}`);
 };
 
 G.confirmReset = function(){
@@ -695,6 +727,7 @@ G.quizNext = function(){
     S.hp = clamp(S.hp, 0, st.maxhp);
     save(); updateSide();
     if(t.id === "computer"){ showEnding(); return; }
+    reportToHub();
     SFX.research();
     let unlockMsg = "";
     for(let i=1; i<AREAS.length; i++){
@@ -1150,6 +1183,7 @@ function showEnding(){
   const total = Object.values(S.quiz).reduce((a,r)=>a+r.total,0);
   const correct = Object.values(S.quiz).reduce((a,r)=>a+r.correct,0);
   save(); updateSide();
+  reportToHub();
   playBGM(null);
   SFX.fanfare();
   showOverlay(`
@@ -1466,5 +1500,14 @@ document.addEventListener("keydown", (ev)=>{
 /* ---------------- 起動 ---------------- */
 S = newState();
 document.getElementById("muteBtn").textContent = muted ? "🔇" : "🔊";
+/* まなびの基板が読み込めていれば、ヘッダーに「もどる」ボタンを出す */
+(function(){
+  const c = window.MANABI_CONFIG;
+  if(window.LearnHub && c && c.backLink && c.hubUrl){
+    const btn = document.getElementById("hubBtn");
+    btn.href = c.hubUrl;
+    btn.classList.add("show");
+  }
+})();
 updateSide();
 G.showTitle();
