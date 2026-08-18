@@ -23,7 +23,7 @@ function reportToHub(){
       app:  MANABI_APP_KEY,
       done: S.techs.length,
       total: TECHS.length,
-      best: civPercent(),
+      best: Math.round(S.techs.length / TECHS.length * 1000), // 文明の進捗率を1000点満点で
       note: qt.total ? `正答率${qt.rate}% 仲間${S.statues}人` : "",
     });
   }catch(e){}
